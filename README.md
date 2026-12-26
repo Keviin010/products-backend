@@ -1,92 +1,122 @@
-# products-backend
+# Products Backend
 
-API REST de gestión de productos (CRUD) hecha con Spring Boot y PostgreSQL.
+**API REST para la gestión de productos con Java 21, Spring Boot y PostgreSQL, organizada en capas y con validación de datos.**
 
-![Java](https://img.shields.io/badge/Java-21-%23ED8B00.svg?style=flat&logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5-%236DB33F.svg?style=flat&logo=spring&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=flat&logo=postgresql&logoColor=white)
-![Maven](https://img.shields.io/badge/Maven-C71A36?style=flat&logo=Apache%20Maven&logoColor=white)
-![Lombok](https://img.shields.io/badge/Lombok-EC1C24?style=flat)
+![Java 21](https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
+![Spring Boot 3.5.12](https://img.shields.io/badge/Spring_Boot-3.5.12-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white)
+![Maven](https://img.shields.io/badge/Maven-C71A36?style=for-the-badge&logo=apachemaven&logoColor=white)
 
-Frontend: [react-products](https://github.com/Keviin010/react-products) (React, Vite y Bootstrap).
+## Características
 
-## Qué hace
-
-- Lista, crea, edita y elimina productos.
-- Valida los datos: el nombre y la descripción no pueden ir vacíos y el precio debe ser mayor que cero.
-- Responde 404 si intentas editar o borrar un producto que no existe.
+- **Gestión de productos:** listado, creación, actualización y eliminación mediante endpoints REST.
+- **Arquitectura en capas:** controladores HTTP, lógica de servicio, repositorio de datos y entidad de dominio.
+- **Persistencia en PostgreSQL** con Spring Data JPA.
+- **Validación de entradas:** nombre y descripción obligatorios; precio obligatorio y mayor que cero.
+- **Respuestas HTTP explícitas:** `404 Not Found` al actualizar o eliminar un producto inexistente y `204 No Content` tras una eliminación correcta.
+- **CORS configurable** para integrar clientes frontend con la API.
+- **Configuración por variables de entorno** para la conexión a la base de datos, el puerto y los orígenes permitidos.
 
 ## Tecnologías
 
-Java 21, Spring Boot 3.5, Spring Data JPA, Bean Validation, PostgreSQL, Lombok y Maven.
+| Tecnología | Uso en el proyecto |
+| --- | --- |
+| Java 21 | Lenguaje del backend |
+| Spring Boot 3.5.12 | Configuración y ejecución de la aplicación |
+| Spring Web | Controladores REST y respuestas HTTP |
+| Spring Data JPA | Acceso a datos y persistencia |
+| PostgreSQL | Base de datos relacional |
+| Jakarta Validation | Validación de los datos recibidos |
+| Lombok | Reducción de código repetitivo en la entidad |
+| Maven Wrapper | Gestión de dependencias y ejecución del proyecto |
 
-## Rutas
+## Estructura de carpetas
 
-| Método | Ruta | Descripción |
-| --- | --- | --- |
-| GET | `/` | Muestra que el servidor está activo |
-| GET | `/api/products` | Lista todos los productos |
-| POST | `/api/products` | Crea un producto |
-| PUT | `/api/products/{id}` | Actualiza un producto |
-| DELETE | `/api/products/{id}` | Elimina un producto |
+```text
+products-backend/
+├── .mvn/                         # Configuración del Maven Wrapper
+├── src/
+│   ├── main/
+│   │   ├── java/com/kevin/products_backend/
+│   │   │   ├── config/           # Configuración CORS
+│   │   │   ├── controller/       # Endpoints HTTP
+│   │   │   ├── entity/           # Entidad Product y validaciones
+│   │   │   ├── repository/       # Acceso a datos
+│   │   │   ├── service/          # Lógica de gestión de productos
+│   │   │   └── ProductsBackendApplication.java
+│   │   └── resources/
+│   │       └── application.properties
+│   └── test/java/com/kevin/products_backend/
+├── Dockerfile
+├── mvnw
+├── mvnw.cmd
+└── pom.xml
+```
 
-Cuerpo de ejemplo para crear o actualizar:
+## Endpoints
+
+| Método | Ruta | Descripción | Respuesta correcta |
+| --- | --- | --- | --- |
+| `GET` | `/` | Mensaje de servidor activo | `200 OK` |
+| `GET` | `/api/products` | Listar productos | `200 OK` |
+| `POST` | `/api/products` | Crear un producto | `200 OK` |
+| `PUT` | `/api/products/{id}` | Actualizar un producto existente | `200 OK` |
+| `DELETE` | `/api/products/{id}` | Eliminar un producto existente | `204 No Content` |
+
+Las operaciones de creación y actualización reciben un cuerpo JSON con los campos `name`, `description` y `price`:
 
 ```json
 {
-  "name": "Teclado",
-  "description": "Teclado mecánico",
-  "price": 150000
+  "name": "Teclado mecánico",
+  "description": "Teclado compacto para escritorio",
+  "price": 59.9
 }
 ```
 
-## Cómo ejecutarlo en tu computador
+El identificador se genera al crear el producto. Para actualizarlo o eliminarlo se utiliza el `id` de la ruta. Si no existe, la API responde con `404 Not Found`.
 
-1. Ten PostgreSQL corriendo en `localhost:5432` y crea la base de datos:
+## Cómo ejecutar
 
-```sql
-CREATE DATABASE products_db;
-```
+### 1. Requisitos
 
-2. Ejecuta el backend:
+- JDK 21 instalado.
+- PostgreSQL en ejecución y una base de datos creada.
+- Una copia local del repositorio.
+
+El repositorio incluye Maven Wrapper; no es necesario instalar Maven por separado.
+
+### 2. Configurar el entorno
+
+Antes de iniciar la aplicación, configura estas variables de entorno para tu base de datos:
+
+- `SPRING_DATASOURCE_URL`
+- `SPRING_DATASOURCE_USERNAME`
+- `SPRING_DATASOURCE_PASSWORD`
+
+Configura también `FRONTEND_URL` si necesitas ajustar los orígenes permitidos por CORS. La variable `PORT` permite cambiar el puerto; si no se define, se utiliza `8080`.
+
+> Mantén las credenciales fuera del repositorio. La configuración de persistencia utiliza `spring.jpa.hibernate.ddl-auto=update`; revisa esta estrategia antes de utilizarla en producción.
+
+### 3. Iniciar la API
+
+Desde la carpeta raíz del proyecto:
 
 ```bash
 ./mvnw spring-boot:run
 ```
 
-El servidor queda en `http://localhost:8080`. Si tu usuario o contraseña de PostgreSQL no son `postgres`, define `SPRING_DATASOURCE_USERNAME` y `SPRING_DATASOURCE_PASSWORD` antes de ejecutarlo.
+En Windows:
 
-3. Pruebas (no necesitan base de datos):
-
-```bash
-./mvnw test -Dtest="ProductServiceTests,ProductControllerTests"
+```powershell
+.\mvnw.cmd spring-boot:run
 ```
 
-## Variables de entorno
+Con el puerto predeterminado, puedes consultar el listado de productos en:
 
-| Variable | Para qué sirve | Valor por defecto |
-| --- | --- | --- |
-| `SPRING_DATASOURCE_URL` | Dirección de la base de datos, empieza con `jdbc:postgresql://` | `jdbc:postgresql://localhost:5432/products_db` |
-| `SPRING_DATASOURCE_USERNAME` | Usuario de la base de datos | `postgres` |
-| `SPRING_DATASOURCE_PASSWORD` | Contraseña de la base de datos | `postgres` |
-| `FRONTEND_URL` | Direcciones del frontend permitidas, separadas por coma | `http://localhost:5173` y `https://*.vercel.app` |
-| `PORT` | Puerto del servidor, lo define el hosting | `8080` |
-
-## Despliegue en Render
-
-1. Crea una base de datos PostgreSQL gratuita (por ejemplo en Neon) y copia el host, el nombre de la base, el usuario y la contraseña.
-2. Arma la dirección así y agrega `?sslmode=require` al final si el proveedor lo exige:
-
-```
-jdbc:postgresql://HOST/NOMBRE_BASE?sslmode=require
-```
-
-3. En Render crea un Web Service con este repositorio. Render detecta el `Dockerfile` y lo construye. Elige el plan Free.
-4. En Environment agrega `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` y `SPRING_DATASOURCE_PASSWORD`.
-5. Cuando termine el despliegue, abre la dirección del servicio. Debe responder `Products API: servidor activo`.
-
-En el plan gratuito Render apaga el servicio tras 15 minutos sin visitas y tarda cerca de un minuto en despertar.
+**http://localhost:8080/api/products**
 
 ## Autor
 
-Kevin Royo, [@Keviin010](https://github.com/Keviin010) · [LinkedIn](https://www.linkedin.com/in/kevin-royo-09a427216/)
+**Kevin Royo**
+
+[GitHub](https://github.com/Keviin010) · [LinkedIn](https://www.linkedin.com/in/kevin-royo-09a427216/) · [Portafolio](https://keviin010.github.io/)
